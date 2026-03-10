@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1Свёртка | Профессиональная свёртка баз 1С на MS SQL</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        /* === Базовые стили === */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafc;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* === Шапка === */
+        .header {
+            background-color: #0f172a;
+            color: white;
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.02em;
+            color: white;
+        }
+        .logo span { color: #FFCC00; }
+        .contact-info {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+        .contact-info .copy-text {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+        .contact-info .copy-text:hover {
+            color: #FFCC00;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #FFCC00;
+            color: #0f172a;
+            font-weight: 600;
+            padding: 12px 28px;
+            border-radius: 40px;
+            text-decoration: none;
+            transition: background-color 0.2s, transform 0.1s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background-color: #E6B800;
+            transform: scale(1.02);
+        }
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid #FFCC00;
+            color: #FFCC00;
+        }
+        .btn-outline:hover {
+            background-color: #FFCC00;
+            color: #0f172a;
+        }
+
+        /* === Hero === */
+        .hero {
+            padding: 80px 0;
+            background: linear-gradient(135deg, #FFF9E6 0%, #ffffff 100%);
+        }
+        .hero .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: center;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            margin-bottom: 24px;
+        }
+        .hero h1 span { color: #FFCC00; }
+        .hero p {
+            font-size: 1.25rem;
+            color: #334155;
+            margin-bottom: 32px;
+        }
+        .hero-stats {
+            display: flex;
+            gap: 32px;
+        }
+        .stat-item { text-align: center; }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .stat-label {
+            color: #475569;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* === Проблема === */
+        .problem {
+            padding: 80px 0;
+            background-color: white;
+        }
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+        .section-subtitle {
+            text-align: center;
+            color: #475569;
+            font-size: 1.25rem;
+            max-width: 700px;
+            margin: 0 auto 64px;
+        }
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+        }
+        .problem-card {
+            background: #f1f5f9;
+            border-radius: 24px;
+            padding: 32px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .problem-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+        }
+        .problem-icon {
+            font-size: 2.5rem;
+            color: #FFCC00;
+            margin-bottom: 24px;
+        }
+        .problem-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+        .problem-card p { color: #334155; }
+
+        /* === Решение === */
+        .solution {
+            padding: 80px 0;
+            background-color: #f8fafc;
+        }
+        .solution-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: center;
+        }
+        .solution-text h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            letter-spacing: -0.02em;
+        }
+        .solution-text p {
+            font-size: 1.125rem;
+            color: #334155;
+            margin-bottom: 24px;
+        }
+        .solution-features {
+            list-style: none;
+        }
+        .solution-features li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+        .solution-features i {
+            color: #FFCC00;
+            font-size: 1.25rem;
+        }
+        .methodology-card {
+            background: #1e293b;
+            border-radius: 32px;
+            padding: 40px 32px;
+            color: white;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .methodology-icon {
+            font-size: 3rem;
+            color: #FFCC00;
+            margin-bottom: 24px;
+        }
+        .methodology-card h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+        .methodology-card p {
+            color: #e2e8f0;
+            font-size: 1.125rem;
+            margin-bottom: 20px;
+        }
+        .methodology-card .highlight {
+            color: #FFCC00;
+            font-weight: 600;
+        }
+
+        /* === Кейсы === */
+        .case {
+            padding: 80px 0;
+            background-color: white;
+        }
+        .case-wrapper {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-radius: 40px;
+            padding: 56px 48px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .case-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 204, 0, 0.1);
+            border-radius: 50%;
+            z-index: 0;
+        }
+        .case-title {
+            position: relative;
+            z-index: 1;
+            margin-bottom: 32px;
+        }
+        .case-title-highlight {
+            display: block;
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            color: #FFCC00;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+        .case-title-sub {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: #e2e8f0;
+            letter-spacing: -0.01em;
+            border-left: 4px solid #FFCC00;
+            padding-left: 16px;
+        }
+        .case-stats {
+            display: flex;
+            gap: 48px;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            margin-bottom: 32px;
+            position: relative;
+            z-index: 1;
+        }
+        .case-stat-item { text-align: center; }
+        .case-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #FFCC00;
+            line-height: 1;
+        }
+        .case-label {
+            font-size: 1.125rem;
+            color: #cbd5e1;
+        }
+        .case-description {
+            font-size: 1.25rem;
+            color: #e2e8f0;
+            max-width: 800px;
+            margin: 32px auto 0;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            font-style: italic;
+            border-top: 1px solid #334155;
+            padding-top: 24px;
+        }
+
+        /* Дополнительные карточки результатов */
+        .additional-results {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+        .result-card {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-radius: 32px;
+            padding: 32px 24px;
+            color: white;
+            flex: 1 1 280px;
+            text-align: center;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .result-card:hover {
+            transform: translateY(-5px);
+        }
+        .result-card .case-number {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+        .result-card .case-label {
+            font-size: 1rem;
+            color: #FFCC00;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .result-card p {
+            color: #cbd5e1;
+            font-size: 1rem;
+        }
+
+        /* === Преимущества === */
+        .benefits {
+            padding: 80px 0;
+            background-color: #f1f5f9;
+        }
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 32px;
+        }
+        .benefit-card {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .benefit-icon {
+            font-size: 3rem;
+            color: #FFCC00;
+            margin-bottom: 24px;
+        }
+        .benefit-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+        .benefit-card p { color: #475569; }
+
+        /* === Контакты (бывшая CTA) === */
+        .cta {
+            padding: 80px 0;
+            background: linear-gradient(135deg, #FFCC00, #E6B800);
+            color: #0f172a;
+            text-align: center;
+        }
+        .cta h2 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+        .cta .contact-details {
+            margin-top: 2rem;
+            font-size: 1.8rem;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+        }
+        .cta .contact-details i {
+            margin-right: 1rem;
+            color: #0f172a;
+        }
+
+        /* === Подвал === */
+        .footer {
+            background-color: #0f172a;
+            color: #94a3b8;
+            padding: 48px 0 24px;
+        }
+        .footer .container {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+        .footer-top {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 32px;
+        }
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+        }
+        .footer-logo span { color: #FFCC00; }
+        .footer-links {
+            display: flex;
+            gap: 48px;
+            flex-wrap: wrap;
+        }
+        .footer-links-column a {
+            display: block;
+            color: #94a3b8;
+            text-decoration: none;
+            margin-bottom: 8px;
+            transition: color 0.2s;
+        }
+        .footer-links-column a:hover { color: #FFCC00; }
+        .footer-bottom {
+            border-top: 1px solid #1e293b;
+            padding-top: 24px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        /* === Адаптивность === */
+        @media (max-width: 768px) {
+            .hero .container,
+            .solution-content {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 { font-size: 2.5rem; }
+            .section-title { font-size: 2rem; }
+            .case-wrapper { padding: 32px 24px; }
+            .case-number { font-size: 2.5rem; }
+            .case-title-highlight { font-size: 2.5rem; }
+            .case-title-sub { font-size: 1.2rem; }
+            .cta h2 { font-size: 2.5rem; }
+            .header .container {
+                flex-direction: column;
+                gap: 16px;
+            }
+            .additional-results {
+                flex-direction: column;
+                align-items: center;
+            }
+            .result-card {
+                width: 100%;
+                max-width: 400px;
+            }
+            .cta .contact-details {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* Уведомление о копировании */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #1e293b;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            font-size: 0.9rem;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Уведомление -->
+    <div id="toast" class="toast">Скопировано в буфер обмена</div>
+
+    <!-- Шапка -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">1С<span>вёртка</span></div>
+            <div class="contact-info">
+                <span class="copy-text" data-copy="svertka_1c@internet.ru"><i class="fas fa-envelope"></i> svertka_1c@internet.ru</span>
+                <span class="copy-text" data-copy="+79111248403"><i class="fas fa-phone-alt"></i> +7 (911) 124-84-03</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Герой -->
+    <section class="hero">
+        <div class="container">
+            <div>
+                <h1>Свёртка баз 1С на MS SQL <span>без простоев</span> и потери данных</h1>
+                <p>Уменьшаем базы в 2-3 раза. Работаем даже с 3+ ТБ. Ваши пользователи ничего не заметят.</p>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">3 ТБ</div>
+                        <div class="stat-label">было</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">1.7 ТБ</div>
+                        <div class="stat-label">стало</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">-43%</div>
+                        <div class="stat-label">объёма</div>
+                    </div>
+                </div>
+                <a href="#cta" class="btn" style="margin-top: 32px;">Получить консультацию</a>
+            </div>
+            <div>
+                <i class="fas fa-database" style="font-size: 20rem; color: #FFCC00; opacity: 0.2; display: block; text-align: center;"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- Проблема -->
+    <section class="problem">
+        <div class="container">
+            <h2 class="section-title">Знакомая боль?</h2>
+            <p class="section-subtitle">С чем сталкивается каждая компания с растущей базой 1С</p>
+            <div class="problem-grid">
+                <div class="problem-card">
+                    <div class="problem-icon"><i class="fas fa-tachometer-alt"></i></div>
+                    <h3>Деградация производительности</h3>
+                    <p>Отчёты и документы тормозят, индексы СУБД становятся неэффективными, пользователи теряют время.</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon"><i class="fas fa-clock"></i></div>
+                    <h3>Бэкап занимает сутки</h3>
+                    <p>Резервное копирование 3 ТБ базы длится более 24 часов. Восстановление — ещё дольше.</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon"><i class="fas fa-copy"></i></div>
+                    <h3>Копии для разработчиков</h3>
+                    <p>3 ТБ на разработчика — дисков не напасёшься. Актуальные копии невозможно развернуть вовремя.</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3>Риски простоев</h3>
+                    <p>Время восстановления после сбоя (RTO) измеряется сутками, а потерянные деньги — миллионами.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Решение -->
+    <section class="solution">
+        <div class="container">
+            <div class="solution-content">
+                <div class="solution-text">
+                    <h2>Не просто свертка, а уникальная методика экспертов</h2>
+                    <p>Наш подход родился из реального опыта решения проблем на сверхбольших базах (3+ ТБ) в ходе работы с крупными технологическими внедрениями. Мы не используем стандартные механизмы платформы — они бессильны против таких объёмов.</p>
+                    <ul class="solution-features">
+                        <li><i class="fas fa-check-circle"></i> Полная бесшовность — пользователи продолжают работать. </li>
+                        <li><i class="fas fa-check-circle"></i> Для свертки практически не нужны технологические окна, только для ввода остатков. </li>
+                        <li><i class="fas fa-check-circle"></i> Сокращение объёма в 2-3 раза без потери актуальности</li>
+                        <li><i class="fas fa-check-circle"></i> Авторские алгоритмы, позволяющие делать свертку на продовой базе с высокой нагрузкой</li>
+                        <li><i class="fas fa-check-circle"></i> Работа с объектами в 1 тб и более</li>
+                        <li><i class="fas fa-check-circle"></i> Возможность мгновенного отката благодаря системе обратной репликации</li>
+                    </ul>
+                </div>
+                <div class="methodology-card">
+                    <div class="methodology-icon"><i class="fas fa-flask"></i></div>
+                    <h3>Разработано экспертами по технологическим вопросам крупных внедрений</h3>
+                    <p>За плечами нашей команды — успешные проекты на базах от 80 до 3 ТБ. Мы собрали и отточили методику, которая позволяет выполнять свёртку без остановки бизнес-процессов и с гарантией сохранности данных.</p>
+                    <p><span class="highlight">Это не просто обработка — это инженерное решение, проверенное в боевых условиях.</span></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Кейсы -->
+    <section class="case">
+        <div class="container">
+            <!-- Первый, основной кейс -->
+            <div class="case-wrapper">
+                <div class="case-title">
+                    <span class="case-title-highlight">Реальный результат</span>
+                    <span class="case-title-sub">база УПП (редакция 1.3, релиз 1.3.29.1)</span>
+                </div>
+                <div class="case-stats">
+                    <div class="case-stat-item">
+                        <div class="case-number">3 ТБ</div>
+                        <div class="case-label">исходный размер</div>
+                    </div>
+                    <div class="case-stat-item">
+                        <div class="case-number">1.7 ТБ</div>
+                        <div class="case-label">после свёртки</div>
+                    </div>
+                    <div class="case-stat-item">
+                        <div class="case-number">-43%</div>
+                        <div class="case-label">экономия места</div>
+                    </div>
+                </div>
+                <p class="case-description">
+                    «База, с которой мы работали, достигла 3 ТБ. Стандартная свёртка невозможна. Наша методика справилась за два дня фоновой работы, не останавливая производственные процессы, не мешая пользователям. Результат — 1.7 ТБ без потери актуальности и с полной синхронизацией».
+                </p>
+            </div>
+
+            <!-- Дополнительные результаты -->
+            <div class="additional-results">
+                <div class="result-card">
+                    <div class="case-number">1.8 ТБ → 800 ГБ</div>
+                    <div class="case-label">экономия 56%</div>
+                    <p>Производственное предприятие</p>
+                </div>
+                <div class="result-card">
+                    <div class="case-number">1 ТБ → 600 ГБ</div>
+                    <div class="case-label">экономия 40%</div>
+                    <p>Производственное предприятие</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Преимущества для бизнеса -->
+    <section class="benefits">
+        <div class="container">
+            <h2 class="section-title">Что вы получаете</h2>
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-icon"><i class="fas fa-hard-drive"></i></div>
+                    <h3>Экономия дисков</h3>
+                    <p>Освободите до 70% занимаемого места. Меньше трат на SSD и SAN.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon"><i class="fas fa-clock"></i></div>
+                    <h3>Быстрые бэкапы</h3>
+                    <p>Резервное копирование и восстановление ускоряются пропорционально новому объёму.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon"><i class="fas fa-users"></i></div>
+                    <h3>Копии для разработки</h3>
+                    <p>Разработчики получают актуальные, но компактные базы. Никаких простоев в ожидании развёртывания.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h3>Снижение RTO</h3>
+                    <p>Время восстановления после сбоя сокращается с суток до часов. Бизнес защищён.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Контакты (вместо формы) -->
+    <section class="cta" id="cta">
+        <div class="container">
+            <h2>С нами можно связаться</h2>
+            <div class="contact-details">
+                <p><i class="fas fa-phone-alt"></i> +7 (911) 124-84-03</p>
+                <p><i class="fas fa-envelope"></i> svertka_1c@internet.ru</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Подвал -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-logo">1С<span>вёртка</span></div>
+                <div class="footer-links">
+                    <div class="footer-links-column">
+                        <!-- <h4>Продукт</h4>
+                        <a href="#">Как работает</a>
+                        <a href="#">Кейсы</a>
+                        <a href="#">Цены</a> -->
+                    </div>
+                    <div class="footer-links-column">
+                        <!-- <h4>Документация</h4>
+                        <a href="#">Технические детали</a>
+                        <a href="#">Частые вопросы</a>
+                        <a href="#">Блог</a> -->
+                    </div>
+                    <div class="footer-links-column">
+                        <h4>Контакты</h4>
+                        <a href="mailto:svertka_1c@internet.ru">svertka_1c@internet.ru</a>
+                        <a href="tel:+79111248403">+7 (911) 124-84-03</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2026 1Свёртка. Все права защищены.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function() {
+            // Функция показа уведомления
+            const toast = document.getElementById('toast');
+            function showToast(message = 'Скопировано в буфер обмена') {
+                toast.textContent = message;
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2000);
+            }
+
+            // Обработчики для элементов с классом copy-text
+            const copyElements = document.querySelectorAll('.copy-text');
+            copyElements.forEach(el => {
+                el.addEventListener('click', async function(e) {
+                    e.preventDefault(); // Отменяем любое стандартное поведение
+                    const textToCopy = this.dataset.copy;
+                    if (!textToCopy) return;
+
+                    try {
+                        await navigator.clipboard.writeText(textToCopy);
+                        showToast('Скопировано: ' + textToCopy);
+                    } catch (err) {
+                        console.error('Ошибка копирования:', err);
+                        const textarea = document.createElement('textarea');
+                        textarea.value = textToCopy;
+                        document.body.appendChild(textarea);
+                        textarea.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(textarea);
+                        showToast('Скопировано: ' + textToCopy);
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
